@@ -1,6 +1,6 @@
 #  Lumo Chat Export
 
-## New in version 7.7: Export thinking useful for debug and to help improve prompts.
+## New in version 8.0: Now you can track your usage limits with any plan you have.
 
 ### Added Proton Drive Direct export , refere to the folder drive_export (vanilla only)
 
@@ -18,11 +18,9 @@
 
 </div>
 
-HASH VERIFICATION V.7.7
+HASH VERIFICATION V.8.0
 
-New: Export memory
-
-Hash: 4d9134b35905ebad01e1e1ad62276c0968eb89b1874d0963f3d010cf577718c6
+Hash: 9d4c19373cb6ee71c2805585795fd16bac4581b72df284b9fd2790cc85309cd9
 
 Note: Hash verification is performed exclusively on the JavaScript file, as it represents the sole attack vector in this implementation.
 ```
