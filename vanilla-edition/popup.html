@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lumo Chat Export</title>
-    <!-- EXPECTED_HASH: fc51c586907fe32e11008173560b01d176b11fa69f11eaf58987f179fca27a3e -->
+    <!-- EXPECTED_HASH: 2afab61cd004ecc4294f4583eb19e181bc7cdab9d1661f75dd5337bda93f9699 -->
     <link rel="stylesheet" href="popup.css">
 </head>
 <body>
@@ -150,6 +150,12 @@
 
 
 
+             <button id="limitsBtn" class="btn" style="background: linear-gradient(135deg, #b197fc, #6741d9); margin-top: 8px;">
+             <span class="btn-text">📊 Check Limits</span>
+             <div class="loader"></div>
+             </button>
+             <div id="limitsDisplay" class="export-stats"></div>
+
          <div id="exportStats" class="export-stats"></div>
         <div id="status" class="status"></div>
 
@@ -258,8 +264,9 @@
                 
                 <div class="modal-body">
                     <div class="section">
-                        <h3>🚀 What's New (v7.3)</h3>
+                        <h3>🚀 What's New (v8.0)</h3>
                         <ul class="release-notes">
+                            <li><strong>📊 Usage Limits Checker:</strong> NEW instantly see your remaining Lumo limits (Lite / Max / Images). Captures <code>remaining_limits</code> passively from Lumo's endpoint at the network layer, or on demand with the Check Limits button. 100% local, nothing leaves your browser.</li>
                             <li><strong>Thinking Export:</strong> Extract and export all thinking/reasoning steps separately as HTML or TXT.</li>
                             <li><strong>Memory Export:</strong> Export saved memories (Lumo brain) as structured JSON — automatically opens Settings &gt; Memory panel.</li>
                             <li><strong>New Desig:</strong> Modern Design and colors.</li>
