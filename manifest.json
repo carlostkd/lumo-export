@@ -1,12 +1,23 @@
 {
   "manifest_version": 2,
   "name": "Lumo Chat Export",
-  "version": "7.8",
+  "version": "8.0",
   "description": "Instantly export your Lumo chat history to JSON, TXT, or HTML. Privacy-focused and secure.",
+  "background": {
+    "scripts": ["background.js"],
+    "persistent": true
+  },
   "permissions": [
     "activeTab",
     "downloads",
-    "management"
+    "storage",
+    "webRequest",
+    "webRequestBlocking",
+    "management",
+    "https://lumo.proton.me/*"
+  ],
+  "optional_permissions": [
+    "https://lumo.proton.me/*"
   ],
   "browser_action": {
     "default_popup": "popup.html",

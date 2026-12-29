@@ -2319,122 +2319,48 @@ document.addEventListener('DOMContentLoaded', () => {
         exportThinkingBtn.classList.add('loading');
         const script = `
             (function() {
-                function allIn(root, selector) {
-                    var out = [];
+                const thinkings = [];
+                const selectors = [
+                    '.thinking-step-body',
+                    '[class*="thinking"]',
+                    '[class*="reasoning"]',
+                    '[data-thinking]',
+                    '.inner-thought',
+                    '.thought-process'
+                ];
+                
+                let containers = [];
+                for (let sel of selectors) {
+                    const found = document.querySelectorAll(sel);
+                    if (found.length > 0) {
+                        containers = Array.from(found);
+                        break;
+                    }
+                }
+
+                if (containers.length === 0) {
+                    return [];
+                }
+
+                containers.forEach((container, index) => {
                     try {
-                        var direct = root.querySelectorAll(selector);
-                        for (var i = 0; i < direct.length; i++) {
-                            out.push(direct[i]);
+                        const outerHtml = container.outerHTML;
+                        const innerText = container.innerText || container.textContent;
+                        
+                        if (outerHtml && innerText.trim().length > 0) {
+                            thinkings.push({
+                                index: index + 1,
+                                html: outerHtml,
+                                text: innerText.trim(),
+                                preview: innerText.substring(0, 80) + (innerText.length > 80 ? '...' : '')
+                            });
                         }
-                    } catch (e) {}
-                    try {
-                        var els = root.querySelectorAll('*');
-                        for (var j = 0; j < els.length; j++) {
-                            if (els[j].shadowRoot) {
-                                var sub = allIn(els[j].shadowRoot, selector);
-                                for (var k = 0; k < sub.length; k++) {
-                                    out.push(sub[k]);
-                                }
-                            }
-                        }
-                    } catch (e) {}
-                    return out;
-                }
-
-                function firstIn(root, selector) {
-                    var found = allIn(root, selector);
-                    return found.length > 0 ? found[0] : null;
-                }
-
-                function revealThoughts() {
-                    var targets = allIn(document, 'button, summary, details, [role="button"], [aria-expanded]');
-                    for (var i = 0; i < targets.length; i++) {
-                        var el = targets[i];
-                        var t = (el.textContent || '').trim().toLowerCase();
-                        if (t.length === 0 || t.length > 60) {
-                            continue;
-                        }
-                        if (!/thought|thinking|reasoning|worked through/.test(t)) {
-                            continue;
-                        }
-                        try {
-                            if (el.tagName === 'DETAILS') {
-                                el.open = true;
-                            } else if (el.tagName === 'SUMMARY') {
-                                if (el.parentElement) {
-                                    el.parentElement.open = true;
-                                }
-                            } else if (el.getAttribute('aria-expanded') === 'false' || el.getAttribute('aria-expanded') === null) {
-                                el.click();
-                            }
-                        } catch (e) {}
+                    } catch (e) {
+                        console.error('Error extracting thinking:', e);
                     }
-                }
-
-                function extract() {
-                    var containers = allIn(document, '[class*="thinking-step-content"]');
-                    if (containers.length === 0) {
-                        containers = allIn(document, '[class*="thinking-step-body"]');
-                    }
-                    if (containers.length === 0) {
-                        var labels = allIn(document, '[class*="thinking-step-label"]');
-                        for (var l = 0; l < labels.length; l++) {
-                            if (labels[l].parentElement) {
-                                containers.push(labels[l].parentElement);
-                            }
-                        }
-                    }
-
-                    var skipPatterns = ['done', 'completed', 'finished', 'thought this through'];
-                    var thinkings = [];
-
-                    for (var i = 0; i < containers.length; i++) {
-                        var container = containers[i];
-                        var text = '';
-
-                        var body = firstIn(container, '.progressive-markdown-content');
-                        if (body && body !== container && body.textContent) {
-                            text = body.textContent.trim();
-                        }
-                        if (text.length === 0 && container.textContent) {
-                            text = container.textContent.trim();
-                        }
-                        if (text.length === 0) {
-                            continue;
-                        }
-
-                        var lower = text.toLowerCase();
-                        var isMarker = false;
-                        for (var j = 0; j < skipPatterns.length; j++) {
-                            if (lower === skipPatterns[j]) {
-                                isMarker = true;
-                                break;
-                            }
-                        }
-                        if (isMarker) {
-                            continue;
-                        }
-
-                        thinkings.push({
-                            index: thinkings.length + 1,
-                            html: container.outerHTML || '',
-                            text: text,
-                            preview: text.substring(0, 80) + (text.length > 80 ? '...' : '')
-                        });
-                    }
-                    return thinkings;
-                }
-
-                revealThoughts();
-
-                return new Promise(function(resolve) {
-                    setTimeout(function() {
-                        revealThoughts();
-                        setTimeout(function() {
-                            resolve(extract());
-                        }, 500);
-                    }, 500);
                 });
+                
+                return thinkings;
             })();
         `;
         try {
@@ -2446,12 +2372,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             const result = await browser.tabs.executeScript(tab.id, { code: script });
-            extractedThinking = (result && result[0]) ? result[0] : [];
-            renderThinkingList();
-            thinkingExtractModal.classList.remove('hidden');
-            thinkingExtractModal.classList.add('active');
-            if (extractedThinking.length > 0) {
-                setStatus('Found ' + extractedThinking.length + ' thinking step(s)', 'success');
+            if (result && result[0]) {
+                extractedThinking = result[0];
+                renderThinkingList();
+                thinkingExtractModal.classList.remove('hidden');
+                thinkingExtractModal.classList.add('active');
             } else {
                 setStatus('No thinking steps found.', 'error');
             }
@@ -2660,6 +2585,170 @@ document.addEventListener('DOMContentLoaded', () => {
         thinkingExtractModal.classList.remove('active');
         thinkingExtractModal.classList.add('hidden');
     });
+
+    const limitsBtn = document.getElementById('limitsBtn');
+    const limitsDisplay = document.getElementById('limitsDisplay');
+
+    const formatAge = (iso) => {
+        if (!iso) return '';
+        const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+        if (mins < 1) return 'just now';
+        if (mins < 60) return mins + ' min ago';
+        const hrs = Math.round(mins / 60);
+        if (hrs < 24) return hrs + ' h ago';
+        return Math.round(hrs / 24) + ' d ago';
+    };
+
+    const renderLimits = (limits) => {
+        while (limitsDisplay.firstChild) {
+            limitsDisplay.removeChild(limitsDisplay.firstChild);
+        }
+        if (!limits) return;
+
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;justify-content:space-between;gap:8px;padding:6px 10px;background:#16213e;border:1px solid #2a2a4a;border-radius:6px;font-size:12px;';
+
+        const makeCell = (label, value) => {
+            const cell = document.createElement('span');
+            cell.textContent = label + ': ';
+            const strong = document.createElement('strong');
+            strong.textContent = value;
+            cell.appendChild(strong);
+            return cell;
+        };
+
+        const hasAny = limits.lite != null || limits.max != null || limits.images != null;
+        if (hasAny) {
+            if (limits.lite != null) row.appendChild(makeCell('Lite', limits.lite));
+            if (limits.max != null) row.appendChild(makeCell('Max', limits.max));
+            if (limits.images != null) row.appendChild(makeCell('Images', limits.images));
+        } else {
+            const span = document.createElement('span');
+            span.textContent = JSON.stringify(limits);
+            span.style.wordBreak = 'break-all';
+            row.appendChild(span);
+        }
+
+        const age = document.createElement('span');
+        age.textContent = formatAge(limits.capturedAt);
+        age.style.cssText = 'color:#6c757d;font-size:10px;';
+        row.appendChild(age);
+
+        limitsDisplay.appendChild(row);
+    };
+
+    limitsBtn.addEventListener('click', async () => {
+        limitsBtn.disabled = true;
+        limitsBtn.classList.add('loading');
+        limitsDisplay.style.color = '#ffd700';
+
+        const SEND_PING_SCRIPT = `
+            (function() {
+                const composer = document.querySelector('textarea')
+                    || document.querySelector('[contenteditable="true"]');
+                if (!composer) return { error: 'Composer not found. Open a chat first.' };
+
+                if (composer.tagName === 'TEXTAREA') {
+                    const proto = Object.getPrototypeOf(composer);
+                    const desc = proto && Object.getOwnPropertyDescriptor(proto, 'value');
+                    if (desc && desc.set) desc.set.call(composer, 'ping');
+                    else composer.value = 'ping';
+                    composer.dispatchEvent(new Event('input', { bubbles: true }));
+                } else {
+                    composer.textContent = 'ping';
+                    composer.dispatchEvent(new InputEvent('input', { bubbles: true }));
+                }
+
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        composer.dispatchEvent(new KeyboardEvent('keydown', {
+                            key: 'Enter', code: 'Enter', bubbles: true
+                        }));
+
+                        setTimeout(() => {
+                            const btns = document.querySelectorAll('button');
+                            for (const b of btns) {
+                                const al = b.getAttribute('aria-label') || '';
+                                if (/send/i.test(al)) { b.click(); break; }
+                            }
+                            resolve({ ok: true });
+                        }, 600);
+                    }, 400);
+                });
+            })();
+        `;
+
+        try {
+            const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+            if (!tab.url.includes('lumo.proton.me')) {
+                limitsDisplay.textContent = 'Please open a Lumo chat page first.';
+                limitsDisplay.style.color = '#ff6b6b';
+                return;
+            }
+
+            const need = { origins: ['https://lumo.proton.me/*'] };
+            const granted = await browser.permissions.contains(need).catch(() => false);
+            if (!granted) {
+                const ok = await browser.permissions.request(need).catch(() => false);
+                if (!ok) {
+                    limitsDisplay.textContent = 'Permission to read lumo.proton.me traffic was denied. Grant it in about:addons → Permissions, or reinstall the extension.';
+                    limitsDisplay.style.color = '#ff6b6b';
+                    return;
+                }
+                setStatus('Network permission granted!', 'success');
+            }
+
+            const stored = await browser.storage.local.get('lumoLimits');
+            const cached = stored && stored.lumoLimits;
+            const prevStamp = cached ? cached.capturedAt : null;
+            renderLimits(cached || null);
+
+            limitsDisplay.textContent = 'Sending "ping" to trigger a response...';
+            limitsDisplay.style.color = '#ffd700';
+
+            const result = await browser.tabs.executeScript(tab.id, { code: SEND_PING_SCRIPT });
+            const sent = result && result[0];
+
+            if (!sent || sent.error) {
+                limitsDisplay.textContent = 'Could not send: ' + ((sent && sent.error) || 'unknown error');
+                limitsDisplay.style.color = '#ff6b6b';
+                return;
+            }
+
+            limitsDisplay.textContent = 'Waiting for Lumo\'s response to finish...';
+            const deadline = Date.now() + 120000;
+            while (Date.now() < deadline) {
+                await new Promise((r) => setTimeout(r, 1500));
+                const check = await browser.storage.local.get('lumoLimits');
+                const fresh = check && check.lumoLimits;
+                if (fresh && fresh.capturedAt !== prevStamp) {
+                    renderLimits(fresh);
+                    limitsDisplay.style.color = '#51cf66';
+                    setStatus('Limits captured!', 'success');
+                    return;
+                }
+            }
+
+            if (cached) {
+                renderLimits(cached);
+                limitsDisplay.style.color = '';
+            }
+            limitsDisplay.textContent = 'Timed out waiting for limits. The response may still be streaming — try checking again, or the limits field may be absent from this endpoint.';
+            limitsDisplay.style.color = '#ffd700';
+        } catch (err) {
+            limitsDisplay.textContent = 'Error: ' + err.message;
+            limitsDisplay.style.color = '#ff6b6b';
+        } finally {
+            limitsBtn.disabled = false;
+            limitsBtn.classList.remove('loading');
+        }
+    });
+
+    browser.storage.local.get('lumoLimits').then((stored) => {
+        if (stored && stored.lumoLimits) {
+            renderLimits(stored.lumoLimits);
+        }
+    }).catch(() => {});
 
     scanPage();
 
