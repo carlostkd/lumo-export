@@ -1,10 +1,12 @@
 # Lumo Chat Export  |  Vanilla Edition 🛠️
 
-HASH VERIFICATION V.7.6
+HASH VERIFICATION V.8.0
+
+New: Track your usage limits with any plan
 
 New: Export Thinking useful for debug and to help improve prompts
 
-Hash: 428d92b31cd0eeed58db89dc18d2eb4f88124b1608a45502cea79a05e2e8cfab
+Hash: 2afab61cd004ecc4294f4583eb19e181bc7cdab9d1661f75dd5337bda93f9699
 
 Note: Hash verification is performed exclusively on the 
 JavaScript file, as it represents the sole attack vector in this 
